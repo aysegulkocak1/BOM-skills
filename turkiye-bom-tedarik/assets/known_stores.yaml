@@ -1,0 +1,656 @@
+# Bilinen Türk elektronik / maker mağazaları — AJANLAR İÇİN NOTLAR, SINIR DEĞİL
+# ------------------------------------------------------------------
+# Fiyat araştırması kayıtla sınırlı değildir: araştırma ajanı web aramasıyla Türkiye'de satış yapan
+# HER satıcıyı değerlendirir (references/price-research.md). Bu dosya, daha önce öğrenilmiş bilgileri
+# tutar ki ajan tekrar keşfetmek zorunda kalmasın: arama adresi, ücretsiz kargo eşiği, eşik altı kargo
+# ücreti, KDV gösterimi ve tuhaflıklar. merge_offers.py, ajan bir mağazanın eşik/ücretini bulamazsa
+# buradaki değeri kullanır.
+#
+# Alanlar: name, url (mağaza kimliği = alan adı), focus, search ({q} = sorgu), platform,
+#   free_ship_threshold (TL, KDV dahil; null = yok/bilinmiyor), shipping_fee (eşik altı TL; null = bilinmiyor),
+#   shipping_fee_source, vat_included (listelenen fiyat KDV dahil mi), notes, last_verified
+# Yeni öğrenilen bilgiyi (yeni mağaza, sepette görülen kargo ücreti) Claude Code'da buraya ekle.
+# Değerler zamanla değişir; last_verified tarihine bak.
+# ------------------------------------------------------------------
+defaults:
+  shipping_fee_assumed: 130
+  vat_rate: 0.2
+  note: 'shipping_fee_assumed: 2026-11 sepet yoklamalarında görülen 100-149 TL aralığının ortası'
+stores:
+- name: Robotistan
+  url: https://www.robotistan.com
+  focus:
+  - hobby
+  - motors
+  - 3dprint
+  - power
+  search: https://www.robotistan.com/arama?q={q}
+  platform: tsoft
+  free_ship_threshold: 1500
+  shipping_fee: 149
+  shipping_fee_source: sepet sayfası 2026-11-25
+  vat_included: true
+  notes: Yurtiçi/Aras; kargo ücreti sepette görünüyor.
+  last_verified: '2026-11-25'
+- name: Direnc.net
+  url: https://www.direnc.net
+  focus:
+  - hobby
+  - passives
+  - ics
+  - power
+  search: https://www.direnc.net/arama?q={q}
+  platform: tsoft
+  free_ship_threshold: 1500
+  shipping_fee: 144
+  shipping_fee_source: sepet sayfası 2026-11-25
+  vat_included: true
+  notes: EUR ve USD bazlı ürünler karışık.
+  last_verified: '2026-11-25'
+- name: Robo90
+  url: https://www.robo90.com
+  focus:
+  - hobby
+  - motors
+  search: https://www.robo90.com/arama?q={q}
+  platform: tsoft
+  free_ship_threshold: 1500
+  shipping_fee: 100
+  shipping_fee_source: teslimat-kosullari sayfası (sabit 100 TL)
+  vat_included: true
+  notes: Sabit 100 TL kargo (ağırlıktan bağımsız). Havale/EFT %3 indirim (eski not, doğrula).
+  last_verified: '2026-11-25'
+- name: Motorobit
+  url: https://www.motorobit.com
+  focus:
+  - hobby
+  - motors
+  search: https://www.motorobit.com/arama?q={q}
+  platform: tsoft
+  free_ship_threshold: 2500
+  shipping_fee: 137
+  shipping_fee_source: sepet sayfası 2026-11-25
+  vat_included: true
+  notes: Sayfada "+ VAT" fiyat gösteriyor; PRODUCT_DATA'daki total_sale_price kullanılmalı.
+  last_verified: '2026-11-25'
+- name: Robolink Market
+  url: https://www.robolinkmarket.com
+  focus:
+  - hobby
+  search: https://www.robolinkmarket.com/arama?q={q}
+  platform: tsoft
+  free_ship_threshold: 1500
+  shipping_fee: 119
+  shipping_fee_source: sepet sayfası 2026-11-25
+  vat_included: true
+  last_verified: '2026-11-25'
+- name: Komponentci
+  url: https://www.komponentci.net
+  focus:
+  - passives
+  - ics
+  - hobby
+  search: https://www.komponentci.net/arama?tip=1&kat=0&search=&word={q}
+  platform: platinmarket
+  free_ship_threshold: 2000
+  shipping_fee: null
+  vat_included: true
+  notes: 'Listede stokta olmayanları da gösteriyor; ürün sayfasında "temin edilememektedir" / "Gelince Haber Ver".
+    Kargo ücreti sepette görünmüyor (ödeme adımında; 2026-11-25 yoklaması). Arama için web araması (site:komponentci.net)
+    veya kullanıcı hızında tek tek Chrome araması. robots.txt arama sayfasını yasaklıyor: toplu otomatik tarama
+    yapma; web_search ile ürün sayfasını bul veya Chrome''da kullanıcı hızında tek tek ara.'
+  last_verified: '2026-11-25'
+- name: Elektronikport
+  url: https://www.elektronikport.com
+  focus:
+  - hobby
+  - passives
+  - ics
+  search: https://www.elektronikport.com/arama/{q}
+  platform: ideasoft
+  free_ship_threshold: 2000
+  shipping_fee: null
+  vat_included: false
+  notes: '/arama?q= boş dönüyor, yol biçimi /arama/<sorgu> kullan. Ürün sayfasında JSON-LD yok. sepette kargo satırı
+    yok, ödeme adımında hesaplanıyor (2026-11-25) robots.txt Crawl-delay 30 sn: art arda hızlı istek atma.'
+  last_verified: '2026-11-25'
+- name: SAMM Market
+  url: https://market.samm.com
+  focus:
+  - hobby
+  - distributor
+  search: https://market.samm.com/search?q={q}
+  platform: ikas
+  free_ship_threshold: 1500
+  shipping_fee: null
+  vat_included: true
+  notes: 'Sonuçlar JS ile geliyor -> Chrome canlı mod. Ürün sayfasında JSON-LD + __NEXT_DATA__ stockCount. sepette
+    kargo satırı yok, ödeme adımında hesaplanıyor (2026-11-25) Sonuçlar JS ile yükleniyor: Chrome ile oku (web_fetch
+    fiyat göstermez).'
+  last_verified: '2026-11-25'
+- name: Özdisan
+  url: https://www.ozdisan.com
+  focus:
+  - passives
+  - ics
+  platform: custom
+  free_ship_threshold: 1500
+  shipping_fee: null
+  vat_included: false
+  notes: 'Orijinal entegre/pasifte güçlü, hobi modülünde zayıf. Ürün sayfası JSON-LD''si MPN ve fiyat kademeleri
+    içeriyor. Sonuçlar JS ile yükleniyor: Chrome ile oku (web_fetch fiyat göstermez). robots.txt arama sayfasını
+    yasaklıyor: toplu otomatik tarama yapma; web_search ile ürün sayfasını bul veya Chrome''da kullanıcı hızında
+    tek tek ara.'
+  last_verified: '2026-11-25'
+- name: Robitshop
+  url: https://www.robitshop.com
+  focus:
+  - hobby
+  search: https://www.robitshop.com/arama/{q}
+  platform: ideasoft
+  free_ship_threshold: 2000
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt Crawl-delay 30 sn: art arda hızlı istek atma. Kargo ücreti sepette görünmüyor (ödeme adımında;
+    2026-11-25 yoklaması).'
+  last_verified: '2026-11-25'
+- name: F1Depo
+  url: https://www.f1depo.com
+  focus:
+  - hobby
+  - passives
+  search: https://www.f1depo.com/arama/{q}
+  platform: ideasoft
+  free_ship_threshold: 4000
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt Crawl-delay 30 sn: art arda hızlı istek atma. Kargo ücreti sepette görünmüyor (ödeme adımında;
+    2026-11-25 yoklaması).'
+  last_verified: '2026-11-25'
+- name: Elektrovadi
+  url: https://www.elektrovadi.com
+  focus:
+  - hobby
+  - passives
+  search: https://www.elektrovadi.com/arama/{q}
+  platform: ideasoft
+  free_ship_threshold: null
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt Crawl-delay 30 sn: art arda hızlı istek atma. Kargo ücreti sepette görünmüyor (ödeme adımında;
+    2026-11-25 yoklaması).'
+  last_verified: '2026-11-25'
+- name: Roboshop
+  url: https://www.roboshop.com.tr
+  focus:
+  - hobby
+  - ics
+  search: https://www.roboshop.com.tr/arama?k={q}
+  platform: qukasoft
+  free_ship_threshold: 2500
+  shipping_fee: null
+  vat_included: true
+  last_verified: '2026-11-25'
+- name: Robotsepeti
+  url: https://www.robotsepeti.com
+  focus:
+  - hobby
+  - motors
+  search: https://www.robotsepeti.com/arama?q={q}
+  platform: tsoft
+  free_ship_threshold: 2500
+  shipping_fee: null
+  vat_included: true
+  notes: Pololu distribütörü.
+  last_verified: '2026-11-25'
+- name: Hobidevre
+  url: https://hobidevre.com
+  focus:
+  - hobby
+  - passives
+  search: https://hobidevre.com/?s={q}&post_type=product
+  platform: woocommerce
+  free_ship_threshold: 2000
+  shipping_fee: 127.2
+  shipping_fee_source: sepet sayfası 2026-11-25
+  vat_included: null
+  notes: 'Sonuçlar JS ile yükleniyor: Chrome ile oku (web_fetch fiyat göstermez).'
+  last_verified: '2026-11-25'
+- name: Bayrak Elektronik
+  url: https://www.bayrakelektronik.com
+  focus:
+  - hobby
+  search: https://www.bayrakelektronik.com/index.php?ara={q}
+  platform: custom
+  free_ship_threshold: 2000
+  shipping_fee: null
+  vat_included: null
+  notes: Arama URL'si tahmin; ilk kullanımda arama kutusundan doğrula. Bilgiler doğrulanmadı.
+  last_verified: '2026-11-25'
+- name: Modül Elektronik
+  url: https://www.modulelektronik.com
+  focus:
+  - passives
+  - ics
+  - hobby
+  search: https://www.modulelektronik.com/arama/{q}
+  platform: ideasoft
+  free_ship_threshold: 2000
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt Crawl-delay 30 sn: art arda hızlı istek atma. Kargo ücreti sepette görünmüyor (ödeme adımında;
+    2026-11-25 yoklaması).'
+  last_verified: '2026-11-25'
+- name: Robotnom
+  url: https://www.robotnom.com
+  focus:
+  - hobby
+  search: https://www.robotnom.com/arama/{q}
+  platform: ideasoft
+  free_ship_threshold: 2000
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt Crawl-delay 30 sn: art arda hızlı istek atma. Kargo ücreti sepette görünmüyor (ödeme adımında;
+    2026-11-25 yoklaması).'
+  last_verified: '2026-11-25'
+- name: Voltaj.net
+  url: https://www.voltaj.net
+  focus:
+  - hobby
+  search: https://www.voltaj.net/arama?k={q}
+  platform: qukasoft
+  free_ship_threshold: 1900
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt arama sayfasını yasaklıyor: toplu otomatik tarama yapma; web_search ile ürün sayfasını bul
+    veya Chrome''da kullanıcı hızında tek tek ara.'
+  last_verified: '2026-11-25'
+- name: Devremarkt
+  url: https://www.devremarkt.com
+  focus:
+  - ics
+  - hobby
+  search: https://www.devremarkt.com/arama/?q={q}
+  platform: custom
+  free_ship_threshold: 1500
+  shipping_fee: null
+  vat_included: null
+  last_verified: '2026-11-25'
+- name: Rodevino
+  url: https://magaza.rodevino.com
+  focus:
+  - hobby
+  search: https://magaza.rodevino.com/search?q={q}
+  platform: maxistore
+  free_ship_threshold: 3000
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt arama sayfasını yasaklıyor: toplu otomatik tarama yapma; web_search ile ürün sayfasını bul
+    veya Chrome''da kullanıcı hızında tek tek ara.'
+  last_verified: '2026-11-25'
+- name: e-komponent
+  url: https://www.e-komponent.com
+  focus:
+  - passives
+  - ics
+  search: https://www.e-komponent.com/arama?q={q}
+  platform: tsoft
+  free_ship_threshold: 2500
+  shipping_fee: null
+  vat_included: true
+  notes: Digi-Key kaynaklı orijinal parçalar, gümrük dahil fiyat. MPN ile arama iyi çalışır.
+  last_verified: '2026-11-25'
+- name: Entegre Dünyası
+  url: https://www.entegredunyasi.com.tr
+  focus:
+  - ics
+  - passives
+  search: https://www.entegredunyasi.com.tr/arama/{q}
+  platform: ideasoft
+  free_ship_threshold: 2500
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt Crawl-delay 30 sn: art arda hızlı istek atma. Kargo ücreti sepette görünmüyor (ödeme adımında;
+    2026-11-25 yoklaması).'
+  last_verified: '2026-11-25'
+- name: Sanec
+  url: https://www.sanec.net
+  focus:
+  - ics
+  - test
+  search: https://www.sanec.net/arama?urunAra={q}
+  platform: custom
+  free_ship_threshold: 1000
+  shipping_fee: null
+  vat_included: null
+  notes: Kargo ücreti sepette görünmüyor (ödeme adımında; 2026-11-25 yoklaması).
+  last_verified: '2026-11-25'
+- name: BBC Elektronik
+  url: https://www.bbcelektronik.com
+  focus:
+  - passives
+  - ics
+  search: https://www.bbcelektronik.com/arama/?src={q}
+  platform: akinsoft
+  free_ship_threshold: 1500
+  shipping_fee: null
+  vat_included: null
+  last_verified: '2026-11-25'
+- name: Elektronik Malzeme
+  url: https://www.elektronikmalzeme.com
+  focus:
+  - hobby
+  search: https://www.elektronikmalzeme.com/arama?k={q}
+  platform: qukasoft
+  free_ship_threshold: 2500
+  shipping_fee: null
+  vat_included: null
+  last_verified: '2026-11-25'
+- name: Keskinler Elektronik
+  url: https://www.keskinlerelektronik.com
+  focus:
+  - motors
+  - cnc
+  search: https://www.keskinlerelektronik.com/arama?q={q}
+  platform: tsoft
+  free_ship_threshold: 3000
+  shipping_fee: null
+  vat_included: true
+  notes: Step motor, CNC, lineer modül. Kargo ücreti sepette görünmüyor (ödeme adımında; 2026-11-25 yoklaması).
+  last_verified: '2026-11-25'
+- name: Robocombo
+  url: https://www.robocombo.com
+  focus:
+  - hobby
+  - motors
+  search: https://www.robocombo.com/search?q={q}
+  platform: ikas
+  free_ship_threshold: 2000
+  shipping_fee: null
+  vat_included: true
+  notes: 'Sonuçlar JS ile yükleniyor: Chrome ile oku (web_fetch fiyat göstermez). Kargo ücreti sepette görünmüyor
+    (ödeme adımında; 2026-11-25 yoklaması).'
+  last_verified: '2026-11-25'
+- name: Robotronik
+  url: https://www.robotronik.com.tr
+  focus:
+  - hobby
+  search: https://www.robotronik.com.tr/index.php?pagename=arama&q={q}
+  platform: softtr
+  free_ship_threshold: 2000
+  shipping_fee: null
+  vat_included: null
+  notes: Arama URL'si formdan tahmin. Bilgiler doğrulanmadı.
+  last_verified: '2026-11-25'
+- name: Robothanem
+  url: https://www.robothanem.com
+  focus:
+  - hobby
+  search: https://www.robothanem.com/arama?tip=1&word={q}
+  platform: platinmarket
+  free_ship_threshold: 2000
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt arama sayfasını yasaklıyor: toplu otomatik tarama yapma; web_search ile ürün sayfasını bul
+    Kargo ücreti sepette görünmüyor (ödeme adımında; 2026-11-25 yoklaması). veya Chrome''da kullanıcı hızında tek
+    tek ara.'
+  last_verified: '2026-11-25'
+- name: Görsu Elektronik
+  url: https://www.gorsuelektronik.com
+  focus:
+  - passives
+  - hobby
+  search: https://www.gorsuelektronik.com/arama?q={q}
+  platform: tsoft
+  free_ship_threshold: null
+  shipping_fee: 125
+  shipping_fee_source: sepet sayfası 2026-11-25
+  vat_included: true
+  last_verified: '2026-11-25'
+- name: Fevaris
+  url: https://www.fevaris.com
+  focus:
+  - passives
+  - ics
+  search: https://www.fevaris.com/search?q={q}
+  platform: custom
+  free_ship_threshold: 1500
+  shipping_fee: 200
+  shipping_fee_source: sepet sayfası 2026-11-25
+  vat_included: null
+  last_verified: '2026-11-25'
+  notes: sepette 'Ara toplam (KDV hariç)' yazıyor; ücret KDV hariç olabilir
+- name: Hatfon
+  url: https://www.hatfon.com
+  focus:
+  - passives
+  - test
+  search: https://www.hatfon.com/arama/{q}
+  platform: ideasoft
+  free_ship_threshold: null
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt Crawl-delay 30 sn: art arda hızlı istek atma. Kargo ücreti sepette görünmüyor (ödeme adımında;
+    2026-11-25 yoklaması).'
+  last_verified: '2026-11-25'
+- name: Robo Dünya
+  url: https://www.robodunya.com
+  focus:
+  - hobby
+  search: https://www.robodunya.com/Arama?1&kelime={q}
+  platform: ticimax
+  free_ship_threshold: null
+  shipping_fee: null
+  vat_included: null
+  notes: 'Ticimax arama URL''si /Arama?1&kelime=<sorgu> (canlı Chrome testi 2026-11-25). Fiyatlar ''+ KDV''. Sonuçlar
+    JS ile yükleniyor: Chrome ile oku (web_fetch fiyat göstermez).'
+  last_verified: '2026-11-25'
+- name: Robodükkan
+  url: https://www.robodukkan.com
+  focus:
+  - hobby
+  search: https://www.robodukkan.com/arama?urunAra={q}
+  platform: custom
+  free_ship_threshold: 2500
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt arama sayfasını yasaklıyor: toplu otomatik tarama yapma; web_search ile ürün sayfasını bul
+    Kargo ücreti sepette görünmüyor (ödeme adımında; 2026-11-25 yoklaması). veya Chrome''da kullanıcı hızında tek
+    tek ara.'
+  last_verified: '2026-11-25'
+- name: Robotzade
+  url: https://www.robotzade.com
+  focus:
+  - hobby
+  - 3dprint
+  search: https://www.robotzade.com/arama/{q}
+  platform: ideasoft
+  free_ship_threshold: 3000
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt Crawl-delay 30 sn: art arda hızlı istek atma. Kargo ücreti sepette görünmüyor (ödeme adımında;
+    2026-11-25 yoklaması).'
+  last_verified: '2026-11-25'
+- name: Kartal Otomasyon
+  url: https://www.kartalotomasyon.com.tr
+  focus:
+  - passives
+  - power
+  search: https://www.kartalotomasyon.com.tr/arama/{q}
+  platform: ideasoft
+  free_ship_threshold: null
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt Crawl-delay 30 sn: art arda hızlı istek atma.'
+  last_verified: '2026-11-25'
+- name: Deneyap Kart Mağaza
+  url: https://magaza.deneyapkart.org
+  focus:
+  - education
+  search: https://magaza.deneyapkart.org/search/?q={q}
+  platform: custom
+  free_ship_threshold: null
+  shipping_fee: null
+  vat_included: null
+  notes: Bilgiler doğrulanmadı.
+  last_verified: '2026-11-25'
+- name: Empa Elektronik
+  url: https://www.empa.com
+  focus:
+  - ics
+  - passives
+  search: https://www.empa.com/arama?q={q}
+  platform: tsoft
+  free_ship_threshold: null
+  shipping_fee: null
+  vat_included: null
+  notes: T-Soft fiyatları USD (currency_target=USD); merge_offers.py TCMB kuruyla TL'ye çevirir. Kargo ücreti sepette
+    görünmüyor (ödeme adımında; 2026-11-25 yoklaması).
+  last_verified: '2026-11-25'
+- name: Rhino 3D Printer
+  url: https://www.rhino3dprinter.com
+  focus:
+  - 3dprint
+  - motors
+  search: https://www.rhino3dprinter.com/arama?k={q}
+  platform: qukasoft
+  free_ship_threshold: 2500
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt arama sayfasını yasaklıyor: toplu otomatik tarama yapma; web_search ile ürün sayfasını bul
+    veya Chrome''da kullanıcı hızında tek tek ara.'
+  last_verified: '2026-11-25'
+- name: Pusula 3D
+  url: https://www.pusula3d.com
+  focus:
+  - 3dprint
+  search: https://www.pusula3d.com/arama?k={q}
+  platform: qukasoft
+  free_ship_threshold: 2000
+  shipping_fee: null
+  vat_included: null
+  last_verified: '2026-11-25'
+- name: Teknik Filament 3D
+  url: https://www.teknikfilament3d.com
+  focus:
+  - 3dprint
+  search: https://www.teknikfilament3d.com/arama?k={q}
+  platform: custom
+  free_ship_threshold: 2000
+  shipping_fee: 150
+  shipping_fee_source: sepet sayfası 2026-11-25
+  vat_included: null
+  last_verified: '2026-11-25'
+- name: Filament Depom
+  url: https://www.filamentdepom.com
+  focus:
+  - 3dprint
+  search: https://www.filamentdepom.com/Arama?1&kelime={q}
+  platform: ticimax
+  free_ship_threshold: 2000
+  shipping_fee: null
+  vat_included: null
+  notes: 'Sonuçlar JS ile yükleniyor: Chrome ile oku (web_fetch fiyat göstermez).'
+  last_verified: '2026-11-25'
+- name: 3Dcim
+  url: https://www.3dcim.com
+  focus:
+  - 3dprint
+  search: https://www.3dcim.com/Arama?1&kelime={q}
+  platform: ticimax
+  free_ship_threshold: 2000
+  shipping_fee: 99
+  shipping_fee_source: sepet sayfası 2026-11-25
+  vat_included: null
+  notes: 'Sonuçlar JS ile yükleniyor: Chrome ile oku (web_fetch fiyat göstermez).'
+  last_verified: '2026-11-25'
+- name: Mintengo
+  url: https://www.mintengo.com
+  focus:
+  - 3dprint
+  search: https://www.mintengo.com/arama/{q}
+  platform: ideasoft
+  free_ship_threshold: 2000
+  shipping_fee: null
+  vat_included: null
+  notes: 'robots.txt Crawl-delay 30 sn: art arda hızlı istek atma.'
+  last_verified: '2026-11-25'
+- name: Nmosphere
+  url: https://www.nmosphere.com.tr
+  focus:
+  - 3dprint
+  - cnc
+  search: https://www.nmosphere.com.tr/arama?q={q}
+  platform: tsoft
+  free_ship_threshold: 1000
+  shipping_fee: null
+  vat_included: true
+  last_verified: '2026-11-25'
+- name: n11
+  url: https://www.n11.com
+  focus:
+  - hobby
+  search: https://www.n11.com/arama?q={q}
+  platform: marketplace
+  free_ship_threshold: null
+  shipping_fee: null
+  vat_included: true
+  notes: 'Kargo satıcıya göre değişir; her teklifte satıcı adı ayrı mağaza gibi ele alınmalı. Sonuçlar JS ile yükleniyor:
+    Chrome ile oku (web_fetch fiyat göstermez).'
+  last_verified: '2026-11-25'
+- name: Hepsiburada
+  url: https://www.hepsiburada.com
+  focus:
+  - hobby
+  search: https://www.hepsiburada.com/ara?q={q}&siralama=artanfiyat
+  platform: marketplace
+  free_ship_threshold: null
+  shipping_fee: null
+  vat_included: true
+  notes: 'Sadece Chrome. "Premium ile" fiyatını değil normal fiyatı kullan. Sonuçlar JS ile yükleniyor: Chrome ile
+    oku (web_fetch fiyat göstermez). robots.txt arama sayfasını yasaklıyor: toplu otomatik tarama yapma; web_search
+    ile ürün sayfasını bul veya Chrome''da kullanıcı hızında tek tek ara.'
+  last_verified: '2026-11-25'
+- name: Trendyol
+  url: https://www.trendyol.com
+  focus:
+  - hobby
+  search: https://www.trendyol.com/sr?q={q}
+  platform: marketplace
+  free_ship_threshold: null
+  shipping_fee: null
+  vat_included: true
+  notes: 'Komponentte genelde zayıf; yalnızca bulunamayan kalemler için. Sonuçlar JS ile yükleniyor: Chrome ile
+    oku (web_fetch fiyat göstermez). robots.txt arama sayfasını yasaklıyor: toplu otomatik tarama yapma; web_search
+    ile ürün sayfasını bul veya Chrome''da kullanıcı hızında tek tek ara.'
+  last_verified: '2026-11-25'
+- name: Sensör Modül
+  url: https://www.sensormodul.com
+  focus:
+  - hobby
+  platform: custom
+  free_ship_threshold: 500
+  shipping_fee: null
+  vat_included: null
+  notes: Bot doğrulama sayfası; Chrome ile dene. Bilgiler doğrulanmadı.
+  last_verified: '2026-11-25'
+- name: Porima 3D
+  url: https://www.porima3d.com
+  focus:
+  - 3dprint
+  platform: custom
+  free_ship_threshold: null
+  shipping_fee: null
+  vat_included: null
+  notes: Cloudflare doğrulaması; Chrome ile dene. Bilgiler doğrulanmadı.
+  last_verified: '2026-11-25'
+- name: Robot Kutusu
+  url: https://www.robotkutusu.com
+  focus:
+  - hobby
+  platform: custom
+  free_ship_threshold: null
+  shipping_fee: null
+  vat_included: null
+  notes: Arduino distribütörü olduğu söyleniyor; yanıt vermedi. Bilgiler doğrulanmadı.
+  last_verified: '2026-11-25'

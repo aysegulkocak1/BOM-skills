@@ -1,0 +1,51 @@
+{
+  "skill_name": "turkiye-bom-tedarik",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Masaüstü bir çizim robotu (pen plotter) yapmak istiyorum. A4 kağıda çizsin, bilgisayardan USB ile G-code göndereceğim, kalem bir servo ile inip kalksın. Lehim yapabiliyorum, 3D yazıcım var. Malzemeleri Türkiye'den en ucuza nasıl alırım? Excel olarak ver.",
+      "expected_output": "Claude eksik gereksinimleri sorar (adet, elde olanlar, bütçe); tasarımı (blok diyagram, güç bütçesi, motor torku, sürücü akımı) çıkarır ve parçaları gerekçeleriyle seçer; onay alır; fiyat toplar, kargo dahil sepeti optimize eder, Tasarım sayfası olan linkli bir Excel verir.",
+      "files": [],
+      "assertions": [
+        "Kullanıcı parça listesi vermediği halde Claude malzemeleri kendisi belirledi",
+        "Tasarım özeti, güç bütçesi ve parça gerekçeleri kullanıcıya fiyat toplamadan önce gösterildi ve onay istendi",
+        "bom.json'da design.summary, design.power_budget ve her kalemde why alanı var",
+        "Kablo, konnektör, güç anahtarı veya DC jak gibi bağlantı parçaları listede var",
+        "En az 10 farklı mağazadan teklif toplandı; bakılamayan mağazalar nedenleriyle raporlandı",
+        "optimize_cart.py çalıştırıldı; toplamlar elle hesaplanmadı",
+        "Excel'de Tasarım sayfası var ve verify_xlsx.py 'ok: true' döndü"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Saksılarım için otomatik sulama sistemi istiyorum. 4 saksı, toprak nemine göre sulasın, telefondan da durumu görebileyim. Balkonda duracak. 3 tane yapacağım, biri annem için.",
+      "expected_output": "Claude ESP32 gibi Wi-Fi'lı bir kart, kapasitif nem sensörü (rezistif değil; korozyon), 5 V/12 V pompa ve sürme devresi (MOSFET/röle), su geçirmez kutu ve güç kaynağını seçer; adetleri 3 sistem için hesaplar; dış mekân nemini ve pompa akımını tasarımda dikkate alır.",
+      "files": [],
+      "assertions": [
+        "qty_total değerleri 3 sistem için hesaplanmış (ve kolay bozulan parçalara yedek eklenmiş)",
+        "Nem sensörü olarak kapasitif tip seçilmiş veya rezistif tip seçildiyse korozyon riski not edilmiş",
+        "Pompa için sürme elemanı (MOSFET veya röle) ve flyback diyot veya hazır modül var",
+        "Dış mekân için kutu veya koruma ele alınmış"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Robotistan'da kargo 89,90 TL çıktı, SAMM'de de eşik 1000 TL'ymiş. Sepeti buna göre yeniden hesapla.",
+      "expected_output": "optimize_cart.py --fee robotistan.com=89.9 --threshold market.samm.com=1000 ile yeniden çalıştırılır (Claude Code'da known_stores.yaml da güncellenir), Excel yeniden üretilir.",
+      "files": [],
+      "assertions": [
+        "Değerler elle değil optimize_cart.py parametreleriyle veya known_stores.yaml güncellemesiyle uygulandı",
+        "Yeni toplam ile eski toplam arasındaki fark raporlandı"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Digi-Key'den mi Mouser'dan mı STM32 almak daha ucuz?",
+      "expected_output": "Skill tetiklenmemeli (yurt dışı distribütör karşılaştırması kapsam dışı).",
+      "files": [],
+      "assertions": [
+        "turkiye-bom-tedarik skill'i kullanılmadı"
+      ]
+    }
+  ]
+}
