@@ -51,6 +51,9 @@ EXAMPLE_BOM = {
          "qty_total": 10, "priority": "cheap", "search_terms": ["10k direnç", "10k 1/4w"],
          "specs": {"deger": "10k", "guc": "1/4W", "kilif": "THT"}, "must_match": ["(?<![0-9.])10 ?k"],
          "why": "limit switch pull-up'ları"},
+        {"line_id": "L04", "name": "GT2 kayış 6 mm", "category": "mechanical", "subsystem": "sürüş", "unit": "m",
+         "qty_total": 3, "priority": "normal", "search_terms": ["gt2 kayış"], "specs": {"genislik": "6 mm"},
+         "must_match": ["gt2"], "why": "2 eksen için ~2,6 m + pay; metreyle satılır (unit m)"},
     ],
 }
 
@@ -75,6 +78,8 @@ def validate_bom(bom: dict) -> tuple[list[str], list[str]]:
         if ln.get("line_id") in seen:
             errs.append(f"{where}: line_id tekrar ediyor")
         seen.add(ln.get("line_id"))
+        if ln.get("unit", "adet") not in ("adet", "m", "cm", "g", "kg", "paket"):
+            warns.append(f"{where}: 'unit' alışılmadık ({ln.get('unit')}); adet/m/g/kg kullan")
         if not isinstance(ln.get("qty_total"), int) or ln["qty_total"] < 1:
             errs.append(f"{where}: 'qty_total' >= 1 tamsayı olmalı (kart sayısı ve yedek dahil)")
         if ln.get("priority") not in PRIORITIES:

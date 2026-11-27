@@ -405,7 +405,7 @@ stores:
   free_ship_threshold: null
   shipping_fee: 125
   shipping_fee_source: sepet sayfası 2026-11-25
-  vat_included: true
+  vat_included: false
   last_verified: '2026-11-25'
 - name: Fevaris
   url: https://www.fevaris.com
@@ -654,3 +654,18 @@ stores:
   vat_included: null
   notes: Arduino distribütörü olduğu söyleniyor; yanıt vermedi. Bilgiler doğrulanmadı.
   last_verified: '2026-11-25'
+- name: Robotizmo
+  url: https://www.robotizmo.net
+  focus: []
+  free_ship_threshold: 2500
+  shipping_fee: null
+  notes: araştırma ajanı tarafından eklendi
+  last_verified: '2026-11-27'
+- name: Aletler.com.tr
+  url: https://www.aletler.com.tr
+  focus: []
+  free_ship_threshold: null
+  shipping_fee: 109
+  notes: araştırma ajanı tarafından eklendi
+  last_verified: '2026-11-27'
+  shipping_fee_source: akakce satıcı satırı (+109 TL kargo), sitede doğrulanmadı 2026-11-27

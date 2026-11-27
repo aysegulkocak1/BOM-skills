@@ -69,7 +69,8 @@ Kullanıcı onaylayınca fiyat toplamaya geç. Değişiklik isterse tasarımı g
 
 | Alan | Anlamı |
 |---|---|
-| `qty_total` | kart sayısı × adet + yedek. Kolay bozulanlara (sürücü, IMU, buck, MOSFET) +1, kuruşluk pasiflere +%20. Pasifleri paket olarak düşün. |
+| `unit` | Ölçü birimi: `adet` (varsayılan), `m` (kablo, hortum, şerit LED), `g`/`kg` (filament, lehim). |
+| `qty_total` | `unit` cinsinden toplam ihtiyaç: kart sayısı × adet + yedek. Metreyle satılan malzemede metre (ör. 2 m hortum → `unit: "m"`, `qty_total: 2`). Kolay bozulanlara (sürücü, IMU, buck, MOSFET) +1, kuruşluk pasiflere +%20. Pasifleri paket olarak düşün. |
 | `priority` | `critical`: pahalı veya kritik kalemler (motor, MCU, sürücü, sensör, güç). Tüm mağazalarda aranır. `normal`: orta fiyatlı. `cheap`: pasif, header, jumper; yalnızca ana sepet mağazalarında aranır. |
 | `search_terms` | **İlk terim kısa ve ayırt edici:** model kodu veya 1-2 kelime (`"a4988"`, `"nema17"`, `"10k direnç"`). Mağaza içi aramalar uzun sorgularda sık sık 0 sonuç döndürür. |
 | `must_match` | Başlıkta geçmesi gereken regex parçaları. Fazla dar tutma (`"nema ?17|17hs"` iyi). Sayılarda önüne rakam gelmesini engelle: `"(?<![0-9.])10 ?k"` (yoksa 910K'yı da yakalar). |

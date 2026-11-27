@@ -110,7 +110,7 @@ def main():
     rng = lambda col: f"Teklifler!${col}$2:${col}${off_last}"  # noqa: E731
 
     # ------------------------------------------------ Sepet
-    cart_cols = ["Kalem", "Parça", "Gereken adet", "Mağaza (seç)", "Paket fiyatı", "Paket adedi", "Paket sayısı",
+    cart_cols = ["Kalem", "Parça", "Gereken miktar", "Mağaza (seç)", "İlan fiyatı", "İlandaki miktar", "Alınacak ilan",
                  "Tutar", "Ürün linki", "Ürün (optimizer seçimi)", "Stok", "Teyit", "Neden bu parça / not", "Alındı"]
     header(ws_cart, cart_cols, [8, 32, 9, 16, 13, 9, 9, 13, 9, 55, 7, 7, 50, 8])
     dv_store = DataValidation(type="list", formula1=f'"{",".join(sids)}"', allow_blank=True)
@@ -122,7 +122,8 @@ def main():
     for lid in order:
         ln, ch = lines[lid], chosen.get(lid)
         ws_cart.cell(r, 1, lid)
-        ws_cart.cell(r, 2, ln["name"])
+        unit = ln.get("unit", "adet")
+        ws_cart.cell(r, 2, ln["name"] + (f" ({unit})" if unit != "adet" else ""))
         ws_cart.cell(r, 3, ln["qty_total"])
         ws_cart.cell(r, 4, ch["store_id"] if ch else "")
         key = f'$A{r}&"|"&$D{r}'

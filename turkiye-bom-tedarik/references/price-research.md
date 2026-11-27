@@ -28,7 +28,7 @@ Görev: tek bir BOM kalemi için **Türkiye içinden** alınabilecek teklifleri 
 |---|---|
 | KDV | "+ KDV", "KDV hariç" yazıyorsa `vat_included: false` (merge 1,20 ile çarpar). "KDV dahil" veya belirsizse `true`/`null`. |
 | Para birimi | "$12,50 + KDV" gibi USD/EUR fiyatlarda `currency: "USD"`; merge TCMB kuruyla çevirir. Sayfada TL fiyat da varsa TL'yi kullan. |
-| Paket | "10'lu paket", "100 adet" → `pack_qty`. "40'lı header", "8'li röle" pin/kanal sayısıdır, paket değil. |
+| Paket / birim | `pack_qty` = bir ilanın içerdiği miktar, **kalemin `unit` biriminde**. "10'lu paket" → 10. "1 metre hortum" (unit m) → 1. "5 m rulo" → 5. "40'lı header", "8'li röle" pin/kanal sayısıdır, paket değil. Optimizer gereken ilan sayısını `ceil(qty_total / pack_qty)` ile kendisi hesaplar. |
 | Stok | "Tükendi", "Stokta yok", "Gelince haber ver" → `in_stock: false`. Stok adedi görünüyorsa `stock_qty`. |
 | İndirim | Liste fiyatı ve indirimli fiyat varsa indirimliyi al. "Havale ile %3" gibi koşullu fiyatı `reason`'a not et, `price`'a yazma. |
 | Varyant | Aynı sayfada renk, gerilim veya model seçenekleri varsa BOM'a uyan varyantın fiyatını al. |
